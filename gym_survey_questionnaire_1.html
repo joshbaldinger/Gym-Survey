@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gym Company Field Survey</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d0d0d;
+    --surface: #161616;
+    --card: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --accent2: #ff4d00;
+    --text: #f0f0f0;
+    --muted: #888;
+    --tag-staff: #3b82f6;
+    --tag-equipment: #10b981;
+    --tag-clientele: #f59e0b;
+    --tag-upkeep: #ef4444;
+    --tag-operations: #8b5cf6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; font-weight: 400; min-height: 100vh; }
+  .page { max-width: 860px; margin: 0 auto; padding: 48px 32px 80px; }
+
+  .header { border-bottom: 1px solid var(--border); padding-bottom: 32px; margin-bottom: 40px; }
+  .header-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent); margin-bottom: 12px; }
+  .header h1 { font-family: 'Bebas Neue', sans-serif; font-size: 72px; line-height: 0.9; letter-spacing: 0.02em; color: var(--text); margin-bottom: 20px; }
+  .header h1 span { color: var(--accent); }
+
+  .setup-banner {
+    background: #1a1a00;
+    border: 1px solid #4a4a00;
+    border-left: 4px solid var(--accent);
+    border-radius: 6px;
+    padding: 16px 20px;
+    margin-bottom: 28px;
+    font-size: 13px;
+    line-height: 1.7;
+    color: #ccc;
+  }
+  .setup-banner strong { color: var(--accent); }
+  .setup-banner .steps { margin-top: 6px; font-size: 12px; color: #888; }
+  .setup-banner code { background: #222; padding: 2px 5px; border-radius: 3px; font-size: 11px; }
+  .url-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
+  .url-row input {
+    flex: 1; background: #111; border: 1px solid #444; border-radius: 4px;
+    padding: 8px 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; outline: none;
+  }
+  .url-row input:focus { border-color: var(--accent); }
+  .save-url-btn { background: var(--accent); color: #000; border: none; padding: 8px 16px; font-family: 'Bebas Neue', sans-serif; font-size: 15px; letter-spacing: 0.05em; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+  .url-saved { color: #6f6; font-size: 12px; margin-top: 6px; display: none; }
+
+  .meta-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 28px; }
+  .meta-field label { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+  .meta-field input { width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 4px; padding: 8px 12px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: border-color 0.2s; }
+  .meta-field input:focus { border-color: var(--accent); }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 36px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  .section-label { font-family: 'Bebas Neue', sans-serif; font-size: 13px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--muted); padding: 24px 0 10px; border-top: 1px solid var(--border); margin-top: 8px; }
+
+  .question-card { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin-bottom: 12px; display: grid; grid-template-columns: 36px 1fr; gap: 16px; align-items: start; transition: border-color 0.2s; }
+  .question-card:hover { border-color: #3a3a3a; }
+  .q-number { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent); line-height: 1; padding-top: 2px; }
+  .q-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .q-tag { font-size: 9px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; padding: 3px 8px; border-radius: 3px; color: #fff; }
+  .tag-staff { background: var(--tag-staff); }
+  .tag-equipment { background: var(--tag-equipment); }
+  .tag-clientele { background: var(--tag-clientele); }
+  .tag-upkeep { background: var(--tag-upkeep); }
+  .tag-operations { background: var(--tag-operations); }
+  .q-text { font-size: 15px; font-weight: 500; color: var(--text); line-height: 1.5; }
+
+  .rating-scale { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
+  .rating-scale .scale-label { font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .dots { display: flex; gap: 6px; }
+  .rating-dot { width: 28px; height: 28px; border-radius: 50%; background: var(--surface); border: 1.5px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; transition: all 0.15s; }
+  .rating-dot:hover, .rating-dot.selected { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  .q-textarea { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 10px 14px; color: var(--text); font-family: 'DM Sans', sans-serif; font-size: 13px; resize: vertical; min-height: 58px; margin-top: 10px; outline: none; transition: border-color 0.2s; }
+  .q-textarea:focus { border-color: var(--accent); }
+
+  .yn-row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .yn-btn { padding: 6px 20px; border-radius: 4px; border: 1.5px solid var(--border); background: transparent; color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .yn-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .yn-btn.selected { background: var(--accent); border-color: var(--accent); color: #000; }
+
+  .footer { margin-top: 48px; padding-top: 28px; border-top: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; }
+  .footer-note { font-size: 11px; color: var(--muted); max-width: 400px; line-height: 1.6; }
+  .footer-btns { display: flex; gap: 12px; align-items: center; }
+  .print-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); padding: 11px 22px; font-family: 'Bebas Neue', sans-serif; font-size: 17px; letter-spacing: 0.08em; border-radius: 4px; cursor: pointer; transition: all 0.2s; }
+  .print-btn:hover { border-color: var(--muted); color: var(--text); }
+  .submit-btn { background: var(--accent); color: #000; border: none; padding: 12px 32px; font-family: 'Bebas Neue', sans-serif; font-size: 20px; letter-spacing: 0.08em; border-radius: 4px; cursor: pointer; transition: opacity 0.2s; }
+  .submit-btn:hover { opacity: 0.88; }
+  .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .toast { position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px); background: #1e1e1e; border: 1px solid var(--border); border-radius: 8px; padding: 14px 24px; font-size: 14px; font-weight: 500; color: var(--text); box-shadow: 0 8px 32px rgba(0,0,0,0.6); z-index: 999; transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1); white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+  .toast.success { border-color: #4ade80; color: #4ade80; }
+  .toast.error { border-color: var(--accent2); color: var(--accent2); }
+
+  @media print {
+    body { background: #fff; color: #000; }
+    .question-card { background: #f9f9f9; border-color: #ddd; }
+    .submit-btn, .print-btn, .setup-banner { display: none; }
+    .q-number { color: #000; }
+    .q-tag { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <div class="header-eyebrow">Proprietary Field Survey · Confidential</div>
+    <h1>GYM CO.<br><span>DILIGENCE</span></h1>
+
+    <div class="setup-banner">
+      <strong>⚙ One-Time Setup — Google Sheets Connection</strong>
+      <div class="steps">
+        1. Open your Google Sheet → <strong>Extensions → Apps Script</strong><br>
+        2. Delete any existing code, paste the contents of <code>gym_survey_apps_script.gs</code>, click Save<br>
+        3. Click <strong>Deploy → New Deployment → Web App</strong><br>
+        4. Set <em>Execute as: Me</em> &nbsp;|&nbsp; <em>Who has access: Anyone</em> → Deploy → Copy URL<br>
+        5. Paste that URL below and click Save URL — you only need to do this once per device
+      </div>
+      <div class="url-row">
+        <input type="text" id="scriptUrlInput" placeholder="https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec" />
+        <button class="save-url-btn" onclick="saveScriptUrl()">Save URL</button>
+      </div>
+      <div class="url-saved" id="urlSaved">✓ Connected — submissions will go directly to your Google Sheet</div>
+    </div>
+
+    <div class="meta-row">
+      <div class="meta-field"><label>Company / Brand</label><input type="text" id="meta_company" placeholder="e.g. Planet Fitness"></div>
+      <div class="meta-field"><label>Location</label><input type="text" id="meta_location" placeholder="City, State"></div>
+      <div class="meta-field"><label>Date of Visit</label><input type="date" id="meta_date"></div>
+      <div class="meta-field"><label>Surveyor Initials</label><input type="text" id="meta_surveyor" placeholder="J.B."></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tag-staff)"></div>Staff Quality</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tag-equipment)"></div>Equipment Quality</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tag-clientele)"></div>Clientele / Income Profile</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tag-upkeep)"></div>Upkeep & Cleanliness</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tag-operations)"></div>Operations & Business</div>
+  </div>
+
+  <!-- STAFF -->
+  <div class="section-label">Staff Quality</div>
+
+  <div class="question-card">
+    <div class="q-number">01</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-staff">Staff</span></div>
+      <div class="q-text">How would you rate the overall professionalism and appearance of floor staff? (Uniformed, groomed, attentive)</div>
+      <div class="rating-scale">
+        <span class="scale-label">Poor</span>
+        <div class="dots" data-key="q1_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Excellent</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">02</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-staff">Staff</span></div>
+      <div class="q-text">Estimated staff-to-member ratio during your visit. How adequate was coverage on the floor?</div>
+      <textarea class="q-textarea" data-key="q2_notes" placeholder="e.g. Approx. 3 staff for ~80 members visible. Coverage felt thin near free weights area."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">03</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-staff">Staff</span></div>
+      <div class="q-text">Did you interact with a staff member? Rate their responsiveness, knowledge, and sales/upsell behavior.</div>
+      <div class="rating-scale">
+        <span class="scale-label">Poor</span>
+        <div class="dots" data-key="q3_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Excellent</span>
+      </div>
+      <textarea class="q-textarea" data-key="q3_notes" placeholder="Notes on any upsell attempts (personal training, supplements, premium tier, etc.)"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">04</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-staff">Staff</span></div>
+      <div class="q-text">Were personal trainers present and actively working with clients? Estimate number of active PT sessions observed.</div>
+      <div class="yn-row" data-key="q4_yn"><button class="yn-btn">Yes</button><button class="yn-btn">No</button></div>
+      <textarea class="q-textarea" data-key="q4_notes" placeholder="# of visible PT sessions, pricing posted or quoted if available"></textarea>
+    </div>
+  </div>
+
+  <!-- EQUIPMENT -->
+  <div class="section-label">Equipment Quality</div>
+
+  <div class="question-card">
+    <div class="q-number">05</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-equipment">Equipment</span></div>
+      <div class="q-text">Rate the overall quality, modernity, and brand of cardio equipment (treadmills, bikes, rowers, etc.).</div>
+      <div class="rating-scale">
+        <span class="scale-label">Outdated</span>
+        <div class="dots" data-key="q5_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Premium</span>
+      </div>
+      <textarea class="q-textarea" data-key="q5_notes" placeholder="Note brands observed (Life Fitness, Peloton, Technogym, etc.)"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">06</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-equipment">Equipment</span></div>
+      <div class="q-text">Rate the quality and completeness of strength equipment (free weights, machines, cables, platforms).</div>
+      <div class="rating-scale">
+        <span class="scale-label">Limited</span>
+        <div class="dots" data-key="q6_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Comprehensive</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">07</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-equipment">Equipment</span></div>
+      <div class="q-text">How many machines or stations were out of order or visibly damaged during your visit?</div>
+      <textarea class="q-textarea" data-key="q7_notes" placeholder="Count or estimate. Note any 'Out of Order' signs, broken screens, worn padding, etc."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">08</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-equipment">Equipment</span></div>
+      <div class="q-text">Does the facility offer premium or differentiated amenities? (Turf zone, functional training, recovery tech, pools, saunas, etc.)</div>
+      <div class="yn-row" data-key="q8_yn"><button class="yn-btn">Yes</button><button class="yn-btn">No</button></div>
+      <textarea class="q-textarea" data-key="q8_notes" placeholder="List amenities observed and whether they appear well-utilized"></textarea>
+    </div>
+  </div>
+
+  <!-- CLIENTELE -->
+  <div class="section-label">Clientele / Income Profile</div>
+
+  <div class="question-card">
+    <div class="q-number">09</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-clientele">Clientele</span></div>
+      <div class="q-text">Estimate the average demographic of members present. What is your read on household income bracket?</div>
+      <textarea class="q-textarea" data-key="q9_notes" placeholder="e.g. Predominantly 25–45, professional attire in bag area, premium activewear brands (Lululemon, Vuori), driving late-model vehicles in lot."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">10</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-clientele">Clientele</span></div>
+      <div class="q-text">Rate the apparent density / utilization level of the facility during your visit.</div>
+      <div class="rating-scale">
+        <span class="scale-label">Empty</span>
+        <div class="dots" data-key="q10_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Overcrowded</span>
+      </div>
+      <textarea class="q-textarea" data-key="q10_notes" placeholder="Time of visit: ___. Estimated member count on floor: ___."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">11</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-clientele">Clientele</span></div>
+      <div class="q-text">What is the visible age mix of active members? Estimate % in each bracket.</div>
+      <textarea class="q-textarea" data-key="q11_notes" placeholder="Under 25: ___% | 25–40: ___% | 41–60: ___% | 60+: ___%"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">12</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-clientele">Clientele</span></div>
+      <div class="q-text">Were premium add-on services (classes, PT, nutrition) actively being sold or consumed by members?</div>
+      <div class="yn-row" data-key="q12_yn"><button class="yn-btn">Yes</button><button class="yn-btn">No</button></div>
+      <textarea class="q-textarea" data-key="q12_notes" placeholder="Evidence of upsell revenue: class signups, supplement retail, PT boards, etc."></textarea>
+    </div>
+  </div>
+
+  <!-- UPKEEP -->
+  <div class="section-label">Upkeep, Cleanliness & Maintenance</div>
+
+  <div class="question-card">
+    <div class="q-number">13</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-upkeep">Upkeep</span></div>
+      <div class="q-text">Rate the overall cleanliness of the gym floor (equipment, mirrors, floors, smell).</div>
+      <div class="rating-scale">
+        <span class="scale-label">Unsanitary</span>
+        <div class="dots" data-key="q13_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Spotless</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">14</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-upkeep">Upkeep</span></div>
+      <div class="q-text">Rate the cleanliness and condition of locker rooms, showers, and restrooms.</div>
+      <div class="rating-scale">
+        <span class="scale-label">Poor</span>
+        <div class="dots" data-key="q14_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Excellent</span>
+      </div>
+      <textarea class="q-textarea" data-key="q14_notes" placeholder="Note: broken fixtures, odors, stocked amenities (soap, paper towels), wet floors, mold, etc."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">15</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-upkeep">Upkeep</span></div>
+      <div class="q-text">Were cleaning staff visibly active during your visit? Describe any cleaning protocol you observed.</div>
+      <div class="yn-row" data-key="q15_yn"><button class="yn-btn">Yes</button><button class="yn-btn">No</button></div>
+      <textarea class="q-textarea" data-key="q15_notes" placeholder="Sanitizing wipes available? Staff wiping equipment? Scheduled vs. reactive cleaning?"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">16</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-upkeep">Upkeep</span></div>
+      <div class="q-text">Rate the condition of the building itself — HVAC, lighting, flooring, paint, signage, parking lot.</div>
+      <div class="rating-scale">
+        <span class="scale-label">Deteriorating</span>
+        <div class="dots" data-key="q16_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Well-maintained</span>
+      </div>
+      <textarea class="q-textarea" data-key="q16_notes" placeholder="Note any deferred maintenance, water damage, flickering lights, cracked flooring, etc."></textarea>
+    </div>
+  </div>
+
+  <!-- OPERATIONS -->
+  <div class="section-label">Operations & Business Intelligence</div>
+
+  <div class="question-card">
+    <div class="q-number">17</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-operations">Operations</span></div>
+      <div class="q-text">What is the posted or quoted membership price? Is pricing tiered? Capture any promotional rate observed.</div>
+      <textarea class="q-textarea" data-key="q17_notes" placeholder="Base rate: $___/mo | Premium tier: $___/mo | Initiation fee: $___ | Promo: ___"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">18</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-operations">Operations</span></div>
+      <div class="q-text">Describe the check-in and front desk technology. Does the operation appear modern and efficient?</div>
+      <div class="rating-scale">
+        <span class="scale-label">Dated</span>
+        <div class="dots" data-key="q18_rating"><div class="rating-dot">1</div><div class="rating-dot">2</div><div class="rating-dot">3</div><div class="rating-dot">4</div><div class="rating-dot">5</div></div>
+        <span class="scale-label">Modern</span>
+      </div>
+      <textarea class="q-textarea" data-key="q18_notes" placeholder="App-based check-in? Kiosk? Tablet POS? Paper forms? Note software brand if visible."></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">19</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-operations">Operations</span></div>
+      <div class="q-text">Is there a retail or food/beverage component (smoothie bar, supplement shop, vending)? Assess its size and apparent utilization.</div>
+      <div class="yn-row" data-key="q19_yn"><button class="yn-btn">Yes</button><button class="yn-btn">No</button></div>
+      <textarea class="q-textarea" data-key="q19_notes" placeholder="Estimated retail footprint, products carried, volume of customer activity observed"></textarea>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="q-number">20</div>
+    <div class="q-body">
+      <div class="q-header"><span class="q-tag tag-operations">Operations</span></div>
+      <div class="q-text">Overall investment thesis impression. Would you characterize this location as a strong, average, or weak unit? Summarize your key findings.</div>
+      <div class="yn-row" data-key="q20_verdict">
+        <button class="yn-btn">Strong Unit</button>
+        <button class="yn-btn">Average</button>
+        <button class="yn-btn">Weak Unit</button>
+      </div>
+      <textarea class="q-textarea" data-key="q20_notes" style="min-height:100px" placeholder="Top 3 strengths observed:&#10;1. &#10;2. &#10;3. &#10;&#10;Top 3 concerns:&#10;1. &#10;2. &#10;3."></textarea>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="footer-note">Proprietary &amp; confidential. For internal investment diligence only. Do not distribute.</div>
+    <div class="footer-btns">
+      <button class="print-btn" onclick="window.print()">Print / PDF</button>
+      <button class="submit-btn" id="submitBtn" onclick="submitSurvey()">Submit to Sheets</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  const ratings = {};
+  const ynSelections = {};
+
+  // Rating dots
+  document.querySelectorAll('.dots').forEach(dotsEl => {
+    const key = dotsEl.dataset.key;
+    const dots = dotsEl.querySelectorAll('.rating-dot');
+    dots.forEach((dot, i) => {
+      dot.addEventListener('click', () => {
+        ratings[key] = String(i + 1);
+        dots.forEach((d, j) => d.classList.toggle('selected', j <= i));
+      });
+    });
+  });
+
+  // Yes/No / verdict buttons
+  document.querySelectorAll('.yn-row').forEach(row => {
+    const key = row.dataset.key;
+    row.querySelectorAll('.yn-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ynSelections[key] = btn.textContent.trim();
+        row.querySelectorAll('.yn-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+  });
+
+  // Restore saved URL on load + default today's date
+  window.addEventListener('DOMContentLoaded', () => {
+    const saved = localStorage.getItem('gymSurveyScriptUrl');
+    if (saved) {
+      document.getElementById('scriptUrlInput').value = saved;
+      document.getElementById('urlSaved').style.display = 'block';
+    }
+    const d = document.getElementById('meta_date');
+    if (!d.value) d.value = new Date().toISOString().split('T')[0];
+  });
+
+  function saveScriptUrl() {
+    const url = document.getElementById('scriptUrlInput').value.trim();
+    if (!url.startsWith('https://script.google.com')) {
+      showToast('Please enter a valid Apps Script URL', 'error'); return;
+    }
+    localStorage.setItem('gymSurveyScriptUrl', url);
+    document.getElementById('urlSaved').style.display = 'block';
+    showToast('URL saved!', 'success');
+  }
+
+  function collectData() {
+    const data = {
+      company:   document.getElementById('meta_company').value.trim(),
+      location:  document.getElementById('meta_location').value.trim(),
+      visitDate: document.getElementById('meta_date').value,
+      surveyor:  document.getElementById('meta_surveyor').value.trim(),
+    };
+    Object.assign(data, ratings);
+    Object.assign(data, ynSelections);
+    document.querySelectorAll('textarea[data-key]').forEach(el => {
+      data[el.dataset.key] = el.value.trim();
+    });
+    return data;
+  }
+
+  async function submitSurvey() {
+    const scriptUrl = localStorage.getItem('gymSurveyScriptUrl');
+    if (!scriptUrl) { showToast('Add your Apps Script URL at the top first', 'error'); return; }
+
+    const data = collectData();
+    if (!data.company) { showToast('Please enter a Company / Brand name', 'error'); return; }
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting…';
+
+    try {
+      // Apps Script cross-origin requires no-cors; response not readable but row is written
+      await fetch(scriptUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+      showToast('✓ Survey submitted to Google Sheets', 'success');
+      btn.textContent = '✓ Submitted';
+      setTimeout(() => { btn.disabled = false; btn.textContent = 'Submit to Sheets'; }, 4000);
+    } catch (err) {
+      showToast('Submission failed — check URL or network', 'error');
+      btn.disabled = false;
+      btn.textContent = 'Submit to Sheets';
+    }
+  }
+
+  function showToast(msg, type = '') {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.className = 'toast ' + type;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3800);
+  }
+</script>
+</body>
+</html>
